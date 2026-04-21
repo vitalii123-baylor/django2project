@@ -1,0 +1,118 @@
+{% extends 'skills/base.html' %}
+
+{% block content %}
+<div class="mb-5">
+    <h1 class="display-5 fw-bold mb-2">Dashboard</h1>
+    <p class="opacity-75 fs-5">Manage your offerings and track your requests in one place.</p>
+</div>
+
+<div class="row g-4">
+    <!-- My Skills Column -->
+    <div class="col-lg-8">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>My Skills</h4>
+                <a href="{% url 'skill_create' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+                    <i class="bi bi-plus-lg me-1"></i>Add New
+                </a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr class="opacity-50 small text-uppercase">
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Price</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                        {% for skill in my_skills %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'skill_detail' skill.pk %}" class="fw-bold text-decoration-none">
+                                        {{ skill.title }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if skill.is_available %}
+                                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25">Active</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="fw-medium">{% if skill.price == 0 %}Free{% else %}${{ skill.price }}{% endif %}</span></td>
+                                <td class="text-end">
+                                    <div class="btn-group">
+                                        <a href="{% url 'skill_update' skill.pk %}" class="btn btn-sm btn-outline-primary border-opacity-25 rounded-start-pill">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'skill_delete' skill.pk %}" class="btn btn-sm btn-outline-danger border-opacity-25 rounded-end-pill">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 opacity-50">
+                                    <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                    You haven't posted any skills yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Requests Column -->
+    <div class="col-lg-4">
+        <div class="card p-4 mb-4">
+            <h4 class="fw-bold mb-4"><i class="bi bi-mailbox text-primary me-2"></i>Incoming</h4>
+            {% for booking in incoming_requests %}
+                <div class="p-3 border border-opacity-25 rounded-4 mb-3 {% if booking.status == 'pending' %}border-primary border-opacity-50 bg-primary bg-opacity-10{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="small">
+                            <span class="fw-bold">{{ booking.requester.username }}</span>
+                            <span class="opacity-75">for</span>
+                            <span class="fw-bold text-primary">{{ booking.skill.title }}</span>
+                        </div>
+                        <span class="badge rounded-pill {% if booking.status == 'accepted' %}bg-success{% elif booking.status == 'rejected' %}bg-danger{% else %}bg-warning{% endif %} bg-opacity-10 text-{% if booking.status == 'accepted' %}success{% elif booking.status == 'rejected' %}bg-danger{% else %}warning{% endif %} border border-current border-opacity-25" style="font-size: 0.7rem;">
+                            {{ booking.status|capfirst }}
+                        </span>
+                    </div>
+                    <p class="small opacity-75 mb-3">"{{ booking.message }}"</p>
+                    {% if booking.status == 'pending' %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'update_booking_status' booking.pk 'accepted' %}" class="btn btn-sm btn-success rounded-pill px-3 flex-grow-1">Accept</a>
+                            <a href="{% url 'update_booking_status' booking.pk 'rejected' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3">Reject</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="text-center py-4 opacity-50 small">No incoming requests.</div>
+            {% endfor %}
+        </div>
+
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4"><i class="bi bi-send text-primary me-2"></i>My Requests</h4>
+            {% for booking in my_requests %}
+                <div class="mb-3 pb-3 border-bottom border-opacity-10">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold small">{{ booking.skill.title }}</span>
+                        <span class="badge rounded-pill {% if booking.status == 'accepted' %}bg-success{% elif booking.status == 'rejected' %}bg-danger{% else %}bg-warning{% endif %} bg-opacity-10 text-{% if booking.status == 'accepted' %}success{% elif booking.status == 'rejected' %}bg-danger{% else %}warning{% endif %} border border-current border-opacity-25" style="font-size: 0.65rem;">
+                            {{ booking.status|capfirst }}
+                        </span>
+                    </div>
+                    <div class="small opacity-50">Owner: {{ booking.skill.owner.username }}</div>
+                </div>
+            {% empty %}
+                <div class="text-center py-4 opacity-50 small">You haven't requested anything.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'skills/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-5 col-md-7">
+        <div class="card p-4 p-md-5">
+            <div class="text-center mb-5">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                    <i class="bi bi-person-plus fs-2"></i>
+                </div>
+                <h2 class="fw-bold mb-0">Join Community</h2>
+                <p class="opacity-50 mt-2">Start swapping skills with fellow students</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase opacity-75" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text small opacity-50" style="font-size: 0.75rem;">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                
+                <div class="d-grid mt-5">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow">
+                        Create Account
+                    </button>
+                </div>
+                <div class="text-center mt-4">
+                    <p class="small opacity-75 mb-0">Already have an account? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Login instead</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Пытаемся стилизовать поля, которые Django рендерит автоматически */
+    input[type="text"], input[type="password"], input[type="email"], select, textarea {
+        display: block;
+        width: 100%;
+        padding: 0.6rem 1rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--text-main);
+        background-color: transparent;
+        background-clip: padding-box;
+        border: 1px solid var(--border-color);
+        appearance: none;
+        border-radius: 12px;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--primary) !important;
+        outline: 0;
+        box-shadow: none !important;
+    }
+</style>
+{% endblock %}

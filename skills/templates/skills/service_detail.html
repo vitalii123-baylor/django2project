@@ -1,0 +1,47 @@
+{% extends 'skills/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-5 shadow-sm mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-light text-dark rounded-pill border p-2 px-3">{{ service.category.icon }} {{ service.category.name }}</span>
+                <span class="text-muted">Posted {{ service.created_at|date }}</span>
+            </div>
+            <h1 class="fw-bold mb-4">{{ service.title }}</h1>
+            <h5 class="fw-bold">Description</h5>
+            <p class="lead text-secondary mb-5">{{ service.description|linebreaks }}</p>
+            
+            <hr>
+            
+            <div class="d-flex align-items-center mt-4">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                    {{ service.user.username|first|upper }}
+                </div>
+                <div class="ms-3">
+                    <h5 class="mb-0 fw-bold">{{ service.user.username }}</h5>
+                    <p class="text-muted mb-0">Campus Provider</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm text-center border-primary">
+            <h4 class="text-muted mb-2">Price</h4>
+            <h2 class="display-5 fw-bold text-primary mb-4">
+                {% if service.price == 0 %}
+                    Swap / Free
+                {% else %}
+                    ${{ service.price }}
+                {% endif %}
+            </h2>
+            <div class="d-grid gap-2">
+                <button class="btn btn-primary btn-lg rounded-pill">Contact Student</button>
+                <button class="btn btn-outline-secondary rounded-pill">Save for Later</button>
+            </div>
+            <p class="small text-muted mt-3">All transactions are direct between students.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

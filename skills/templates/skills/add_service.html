@@ -1,0 +1,38 @@
+{% extends 'skills/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-4">
+            <h2 class="fw-bold mb-4">Post a New Service</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Service Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Python Tutoring" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select" required>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Price ($)</label>
+                    <input type="number" name="price" class="form-control" step="0.01" value="0.00">
+                    <small class="text-muted">Set to 0.00 for a Skill Swap.</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="5" required placeholder="Tell others what you can help with..."></textarea>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill">Publish Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

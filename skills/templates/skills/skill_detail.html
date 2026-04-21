@@ -1,0 +1,155 @@
+{% extends 'skills/base.html' %}
+
+{% block content %}
+<div class="row g-5">
+    <div class="col-lg-8">
+        <!-- Main Skill Content -->
+        <div class="card p-4 p-md-5 mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2">
+                    {{ skill.category.icon }} {{ skill.category.name }}
+                </span>
+                <span class="opacity-50 small"><i class="bi bi-calendar3 me-1"></i>{{ skill.created_at|date }}</span>
+            </div>
+            <h1 class="display-5 fw-bold mb-4">{{ skill.title }}</h1>
+            <div class="fs-5 opacity-75 mb-5 lh-lg" style="white-space: pre-line;">{{ skill.description }}</div>
+            
+            <div class="row g-3 mb-5">
+                <div class="col-6 col-md-4">
+                    <div class="p-4 border border-opacity-10 rounded-4 text-center bg-secondary bg-opacity-10">
+                        <small class="opacity-50 d-block mb-1 text-uppercase fw-bold" style="font-size: 0.7rem;">Price</small>
+                        <span class="fw-bold fs-5 text-primary">{% if skill.price == 0 %}Free{% else %}${{ skill.price }}{% endif %}</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="p-4 border border-opacity-10 rounded-4 text-center bg-secondary bg-opacity-10">
+                        <small class="opacity-50 d-block mb-1 text-uppercase fw-bold" style="font-size: 0.7rem;">Contact via</small>
+                        <span class="fw-bold fs-5">{{ skill.get_contact_preference_display }}</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="p-4 border border-opacity-10 rounded-4 text-center bg-secondary bg-opacity-10">
+                        <small class="opacity-50 d-block mb-1 text-uppercase fw-bold" style="font-size: 0.7rem;">Availability</small>
+                        <span class="fw-bold fs-5 text-{% if skill.is_available %}success{% else %}danger{% endif %}">
+                            {% if skill.is_available %}Active{% else %}Paused{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="opacity-10 my-5">
+            
+            <!-- Review Section -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h3 class="fw-bold mb-0">Student Reviews</h3>
+                    {% if skill.average_rating > 0 %}
+                    <div class="d-flex align-items-center mt-1">
+                        <span class="text-warning me-2">
+                            {% for i in skill.star_range %}
+                                {% if i <= skill.average_rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="fw-bold">{{ skill.average_rating }}</span>
+                        <span class="opacity-50 small ms-1">/ 5</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill">{{ reviews.count }} total</span>
+            </div>
+
+            {% if user.is_authenticated %}
+                <div class="mb-5 bg-primary bg-opacity-5 p-4 rounded-4 border border-primary border-opacity-10">
+                    <h6 class="fw-bold mb-3">Leave a Review</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-4">{{ review_form.rating }}</div>
+                            <div class="col-12">{{ review_form.comment }}</div>
+                            <div class="col-12 text-end">
+                                <button type="submit" name="submit_review" class="btn btn-primary rounded-pill px-4">Post Review</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            {% endif %}
+
+            <div class="review-list">
+                {% for review in reviews %}
+                    <div class="mb-4 pb-4 border-bottom border-opacity-10">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                    {{ review.user.username|first|upper }}
+                                </div>
+                                <span class="fw-bold">{{ review.user.username }}</span>
+                            </div>
+                            <div class="text-warning small">
+                                {% for i in "12345" %}{% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}
+                            </div>
+                        </div>
+                        <p class="opacity-75 mb-2">{{ review.comment }}</p>
+                        <small class="opacity-50">{{ review.created_at|date:"M d, Y" }}</small>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-5 opacity-50">
+                        <i class="bi bi-chat-left-text display-4 d-block mb-3"></i>
+                        No reviews yet. Be the first to share your experience!
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Sidebar: Owner and Booking -->
+        <div class="sticky-top" style="top: 100px;">
+            <div class="card p-4 border-primary border-opacity-25 shadow-lg">
+                <div class="d-flex align-items-center mb-4 pb-4 border-bottom border-opacity-10">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 56px; height: 56px; font-size: 1.2rem;">
+                        {{ skill.owner.username|first|upper }}
+                    </div>
+                    <div class="ms-3">
+                        <h5 class="mb-0 fw-bold">{{ skill.owner.username }}</h5>
+                        <p class="opacity-50 small mb-0"><i class="bi bi-geo-alt me-1"></i>Campus Provider</p>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3">Request this skill</h5>
+                {% if user.is_authenticated %}
+                    {% if user == skill.owner %}
+                        <div class="alert alert-info border-0 bg-info bg-opacity-10 text-info small mb-3">
+                            <i class="bi bi-info-circle me-2"></i>You are the owner of this post.
+                        </div>
+                        <a href="{% url 'skill_update' skill.pk %}" class="btn btn-outline-primary w-100 rounded-pill mb-2">Edit Post</a>
+                    {% else %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">{{ booking_form.message }}</div>
+                            <button type="submit" name="submit_booking" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
+                                <i class="bi bi-send-fill me-2"></i>Send Booking Request
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <div class="p-3 bg-secondary bg-opacity-10 rounded-4 text-center mb-3">
+                        <p class="small opacity-75 mb-3">Login to exchange skills with {{ skill.owner.username }}</p>
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary w-100 rounded-pill">Login to request</a>
+                    </div>
+                {% endif %}
+                
+                <div class="mt-4 p-3 rounded-4 bg-success bg-opacity-10 border border-success border-opacity-10">
+                    <div class="d-flex align-items-center text-success small">
+                        <i class="bi bi-shield-check fs-4 me-2"></i>
+                        <span>Secure community exchange. Always meet in public campus areas.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
