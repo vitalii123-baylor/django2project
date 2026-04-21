@@ -52,6 +52,12 @@
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-color);
             padding: 0.8rem 0;
+            z-index: 1030;
+        }
+
+        .dropdown-menu {
+            z-index: 1050;
+            margin-top: 10px !important;
         }
 
         .card {
@@ -166,9 +172,9 @@
                             <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <form method="post" action="{% url 'logout' %}">
+                                <form method="post" action="{% url 'logout' %}" class="m-0">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                    <button type="submit" class="dropdown-item text-danger w-100 text-start">Logout</button>
                                 </form>
                             </li>
                         </ul>
